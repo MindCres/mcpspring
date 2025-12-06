@@ -1,0 +1,14 @@
+com/example/mcpserver/model/PhoneModel.class
+com/example/mcpserver/service/PhoneService.class
+com/example/mcpserver/service/ProductCatalogService.class
+com/example/mcpserver/config/CacheConfig.class
+com/example/mcpserver/config/McpToolConfig.class
+com/example/mcpserver/client/ProductApiClient.class
+com/example/mcpserver/dto/RatingDTO.class
+com/example/mcpserver/controller/InfoController.class
+com/example/mcpserver/McpServerApplication.class
+com/example/mcpserver/exception/ApiException.class
+com/example/mcpserver/service/PlanService.class
+com/example/mcpserver/dto/ProductDTO.class
+com/example/mcpserver/controller/ToolRestController.class
+com/example/mcpserver/model/MobilePlan.class
