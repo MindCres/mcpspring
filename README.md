@@ -63,14 +63,14 @@ AI: "We have iPhone 15 Pro Max ($799), Galaxy S24 Ultra ($798)..."
 ### Step 1: Clone & Build
 ```bash
 git clone <repository-url>
-cd MCPSanthi
-mvn clean package -DskipTests
+cd mcpspring
+./gradlew build
 ```
 
 ### Step 2: Run the Server
 ```bash
 # SSE Mode (HTTP-based, recommended for testing)
-mvn spring-boot:run -Dspring-boot.run.profiles=sse
+./gradlew bootRun --args='--spring.profiles.active=sse'
 ```
 
 ### Step 3: Test It
@@ -106,8 +106,12 @@ This project includes **3 example services** with **17 MCP tools**:
 
 ### Project Structure
 ```
-MCPSanthi/
-├── pom.xml                              # Maven dependencies
+mcpspring/
+├── build.gradle                         # Gradle dependencies
+├── settings.gradle                      # Gradle settings
+├── gradlew                              # Gradle wrapper (Unix)
+├── gradlew.bat                          # Gradle wrapper (Windows)
+├── gradle/wrapper/                      # Gradle wrapper files
 ├── README.md                            # This file
 │
 └── src/main/
@@ -155,8 +159,9 @@ Before you start, ensure you have:
 | Requirement | Version | Check Command |
 |-------------|---------|---------------|
 | Java JDK | 17+ | `java -version` |
-| Maven | 3.8+ | `mvn -version` |
 | Node.js | 18+ (for MCP Inspector) | `node -version` |
+
+> **Note:** Gradle is included via the Gradle Wrapper (`gradlew`), so you don't need to install it separately.
 
 ### Installing Prerequisites
 
@@ -165,22 +170,18 @@ Before you start, ensure you have:
 # Install Java 17
 brew install openjdk@17
 
-# Install Maven
-brew install maven
-
 # Install Node.js
 brew install node
 ```
 
 **Windows:**
 - Download JDK 17 from [Adoptium](https://adoptium.net/)
-- Download Maven from [Apache Maven](https://maven.apache.org/download.cgi)
 - Download Node.js from [nodejs.org](https://nodejs.org/)
 
 **Linux (Ubuntu/Debian):**
 ```bash
 sudo apt update
-sudo apt install openjdk-17-jdk maven nodejs npm
+sudo apt install openjdk-17-jdk nodejs npm
 ```
 
 ---
@@ -190,52 +191,48 @@ sudo apt install openjdk-17-jdk maven nodejs npm
 ### Step 1: Clone the Repository
 ```bash
 git clone <repository-url>
-cd MCPSanthi
+cd mcpspring
 ```
 
-### Step 2: Understand the Dependencies (pom.xml)
+### Step 2: Understand the Dependencies (build.gradle)
 
 The key dependency is **Spring AI MCP Server Starter**:
 
-```xml
-<!-- This enables MCP protocol support -->
-<dependency>
-    <groupId>org.springframework.ai</groupId>
-    <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
-</dependency>
+```groovy
+dependencies {
+    // This enables MCP protocol support
+    implementation 'org.springframework.ai:spring-ai-starter-mcp-server-webmvc'
+}
 ```
 
 All dependencies are managed by Spring AI BOM (Bill of Materials):
-```xml
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-bom</artifactId>
-            <version>1.0.0</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
+```groovy
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:1.0.0"
+    }
+}
 ```
 
 ### Step 3: Build the Project
 ```bash
 # Full build with tests
-mvn clean package
+./gradlew build
 
 # Quick build (skip tests)
-mvn clean package -DskipTests
+./gradlew build -x test
+
+# Clean and build
+./gradlew clean build
 ```
 
 **Expected output:**
 ```
-[INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
+BUILD SUCCESSFUL in Xs
+5 actionable tasks: 5 executed
 ```
 
-The JAR file will be at: `target/mcp-server-poc-0.0.1-SNAPSHOT.jar`
+The JAR file will be at: `build/libs/mcp-server-poc-0.0.1-SNAPSHOT.jar`
 
 ---
 
@@ -249,11 +246,11 @@ SSE (Server-Sent Events) mode runs as an HTTP server. Use this when:
 - You're integrating with HTTP-based clients
 
 ```bash
-# Using Maven
-mvn spring-boot:run -Dspring-boot.run.profiles=sse
+# Using Gradle
+./gradlew bootRun --args='--spring.profiles.active=sse'
 
 # Using JAR
-java -jar target/mcp-server-poc-0.0.1-SNAPSHOT.jar --spring.profiles.active=sse
+java -jar build/libs/mcp-server-poc-0.0.1-SNAPSHOT.jar --spring.profiles.active=sse
 ```
 
 **Server starts at:** http://localhost:8080
@@ -265,7 +262,7 @@ STDIO mode communicates via standard input/output. Use this when:
 - Using MCP clients that expect STDIO transport
 
 ```bash
-java -jar target/mcp-server-poc-0.0.1-SNAPSHOT.jar
+java -jar build/libs/mcp-server-poc-0.0.1-SNAPSHOT.jar
 ```
 
 ---
@@ -513,10 +510,10 @@ public Order getOrderById(@PathVariable String id) {
 
 ```bash
 # Rebuild
-mvn clean package -DskipTests
+./gradlew clean build -x test
 
 # Run
-mvn spring-boot:run -Dspring-boot.run.profiles=sse
+./gradlew bootRun --args='--spring.profiles.active=sse'
 
 # Test with MCP Inspector
 npx @modelcontextprotocol/inspector --url http://localhost:8080/sse
@@ -625,7 +622,7 @@ GET /api/tools/products/stats            # Statistics
 
 1. Build the JAR:
    ```bash
-   mvn clean package -DskipTests
+   ./gradlew clean build -x test
    ```
 
 2. Edit Claude config file:
@@ -640,7 +637,7 @@ GET /api/tools/products/stats            # Statistics
          "command": "java",
          "args": [
            "-jar",
-           "/full/path/to/MCPSanthi/target/mcp-server-poc-0.0.1-SNAPSHOT.jar"
+           "/full/path/to/mcpspring/build/libs/mcp-server-poc-0.0.1-SNAPSHOT.jar"
          ]
        }
      }
@@ -729,13 +726,13 @@ logging.level.org.springframework.ai.mcp=DEBUG
 
 ### Build Fails
 
-**Problem:** Maven build fails
+**Problem:** Gradle build fails
 ```bash
 # Check Java version
 java -version  # Should be 17+
 
-# Clear Maven cache and rebuild
-mvn clean install -U
+# Clear Gradle cache and rebuild
+./gradlew clean build --refresh-dependencies
 ```
 
 ### Server Won't Start
@@ -746,7 +743,7 @@ mvn clean install -U
 lsof -ti:8080 | xargs kill -9
 
 # Or use a different port
-mvn spring-boot:run -Dspring-boot.run.profiles=sse -Dserver.port=9090
+./gradlew bootRun --args='--spring.profiles.active=sse --server.port=9090'
 ```
 
 ### SSE Endpoint Returns 404
